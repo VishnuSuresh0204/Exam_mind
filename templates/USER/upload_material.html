@@ -1,0 +1,32 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Upload Study PDF | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <h4 class="fw-bold mb-1">Upload Study PDF</h4>
+        <p class="text-muted small mb-4">Add course notes, textbooks, or study guides in PDF format.</p>
+
+        <form method="post" action="/upload_material" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Material Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Database Systems Chapter 1-4" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold small">PDF File <span class="text-danger">*</span></label>
+            <input type="file" name="pdf_file" class="form-control" accept=".pdf" required>
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/user_view_materials" class="btn btn-light">Cancel</a>
+            <button type="submit" class="btn btn-gradient-primary"><i class="bi bi-cloud-arrow-up me-1"></i> Upload &amp; Continue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
