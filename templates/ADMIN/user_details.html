@@ -1,0 +1,97 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Student Details | ExamMind Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">{{ student.name }}</h3>
+      <p class="text-muted small mb-0">{{ student.email }} • Username: <code>{{ student.login.username }}</code></p>
+    </div>
+    <a href="/view_users" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Students</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <span class="text-muted small text-uppercase fw-semibold">Study Materials</span>
+        <h3 class="fw-bold mb-0 mt-1">{{ total_materials }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <span class="text-muted small text-uppercase fw-semibold">Topics</span>
+        <h3 class="fw-bold mb-0 mt-1">{{ total_topics }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <span class="text-muted small text-uppercase fw-semibold">Completed Attempts</span>
+        <h3 class="fw-bold mb-0 mt-1">{{ total_attempts }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <span class="text-muted small text-uppercase fw-semibold">Average Score</span>
+        <h3 class="fw-bold mb-0 mt-1 text-primary">{{ average_score|floatformat:1 }}%</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div class="card-header bg-white py-3 border-bottom"><h6 class="fw-bold mb-0">Recent Exam Attempts</h6></div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small"><tr><th>Exam</th><th>Score</th><th>Status</th><th class="text-end">Result</th></tr></thead>
+            <tbody>
+              {% for a in attempts %}
+              <tr>
+                <td class="fw-semibold">{{ a.exam.title }}</td>
+                <td>{{ a.score }}/{{ a.total_marks }} ({{ a.percentage }}%)</td>
+                <td><span class="badge bg-light text-dark border">{{ a.status }}</span></td>
+                <td class="text-end">
+                  {% if a.status == 'completed' %}
+                    <a href="/admin_exam_result/{{ a.id }}" class="btn btn-sm btn-outline-primary">View</a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-3">No attempts found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div class="card-header bg-white py-3 border-bottom"><h6 class="fw-bold mb-0">Topic Performance</h6></div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small"><tr><th>Topic</th><th>Attempts</th><th>Accuracy</th></tr></thead>
+            <tbody>
+              {% for tp in topic_performance %}
+              <tr>
+                <td class="fw-semibold">{{ tp.topic.title }}</td>
+                <td>{{ tp.attempts_count }}</td>
+                <td>
+                  <span class="badge {% if tp.average_percentage < 60 %}bg-danger-subtle text-danger{% else %}bg-success-subtle text-success{% endif %}">
+                    {{ tp.average_percentage }}%
+                  </span>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">No topic performance recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
