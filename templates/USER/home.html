@@ -1,0 +1,125 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Student Dashboard | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Welcome Banner -->
+  <div class="row align-items-center mb-4 g-3">
+    <div class="col-md-7">
+      <div class="d-flex align-items-center gap-3">
+        <div class="ag-brand-icon" style="width: 56px; height: 56px; font-size: 1.5rem;">
+          <i class="bi bi-person-workspace"></i>
+        </div>
+        <div>
+          <h3 class="fw-bold mb-1">Welcome, {{ user.name }}</h3>
+          <p class="text-muted small mb-0">
+            <i class="bi bi-bell text-primary me-1"></i> {{ unread_notifications }} unread notifications • Track PDFs, practice questions &amp; exam readiness
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-5 text-md-end">
+      <a href="/upload_material" class="btn btn-gradient-primary btn-sm"><i class="bi bi-cloud-arrow-up me-1"></i> Upload PDF</a>
+      <a href="/create_exam" class="btn btn-outline-primary btn-sm ms-1"><i class="bi bi-plus-circle me-1"></i> New Exam</a>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Study PDFs</span>
+          <span class="badge bg-primary-subtle text-primary"><i class="bi bi-file-earmark-pdf"></i></span>
+        </div>
+        <h2 class="fw-bold mb-1">{{ total_materials }}</h2>
+        <small class="text-muted">{{ total_topics }} organized topics</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Questions</span>
+          <span class="badge bg-info-subtle text-info"><i class="bi bi-question-circle"></i></span>
+        </div>
+        <h2 class="fw-bold mb-1">{{ total_questions }}</h2>
+        <small class="text-muted">Practice &amp; MCQ bank</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Exams Taken</span>
+          <span class="badge bg-warning-subtle text-warning"><i class="bi bi-ui-checks"></i></span>
+        </div>
+        <h2 class="fw-bold mb-1">{{ completed_exams }}</h2>
+        <small class="text-muted">Out of {{ total_exams }} exams</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Average Score</span>
+          <span class="badge bg-success-subtle text-success"><i class="bi bi-award"></i></span>
+        </div>
+        <h2 class="fw-bold mb-1 text-success">{{ average_score|floatformat:1 }}%</h2>
+        <small class="text-muted">Across completed attempts</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Materials & Attempts -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+          <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-text text-primary me-2"></i> Recent Study Materials</h5>
+          <a href="/user_view_materials" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small"><tr><th>Title</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+              {% for m in recent_materials %}
+              <tr>
+                <td class="fw-semibold">{{ m.title }}</td>
+                <td><span class="badge bg-light text-dark border">{{ m.status }}</span></td>
+                <td class="text-end"><a href="/material_details/{{ m.id }}" class="btn btn-sm btn-outline-primary">Open</a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">No study PDFs uploaded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+          <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-success me-2"></i> Recent Exam Results</h5>
+          <a href="/exam_history" class="btn btn-sm btn-outline-primary">History</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small"><tr><th>Exam</th><th>Score</th><th class="text-end">Review</th></tr></thead>
+            <tbody>
+              {% for a in recent_attempts %}
+              <tr>
+                <td class="fw-semibold">{{ a.exam.title }}</td>
+                <td><span class="badge bg-primary-subtle text-primary">{{ a.score }}/{{ a.total_marks }} ({{ a.percentage }}%)</span></td>
+                <td class="text-end"><a href="/exam_result/{{ a.id }}" class="btn btn-sm btn-outline-success">Result</a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">No completed exams yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
