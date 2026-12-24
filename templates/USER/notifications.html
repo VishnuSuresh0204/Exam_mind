@@ -1,0 +1,43 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Notifications | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Notifications</h3>
+      <p class="text-muted small mb-0">Updates about your account approval and exam completions.</p>
+    </div>
+    <form method="post" action="/mark_all_notifications_read">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-primary btn-sm">Mark All as Read</button>
+    </form>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="list-group list-group-flush">
+      {% for n in notifications %}
+      <div class="list-group-item d-flex justify-content-between align-items-center p-3 {% if not n.is_read %}bg-light{% endif %}">
+        <div>
+          <div class="fw-semibold">
+            {{ n.title }}
+            {% if not n.is_read %}<span class="badge bg-primary ms-1">New</span>{% endif %}
+          </div>
+          <p class="small text-muted mb-1">{{ n.message }}</p>
+          <small class="text-secondary">{{ n.created_at|date:"M d, Y H:i" }}</small>
+        </div>
+        {% if not n.is_read %}
+        <form method="post" action="/mark_notification_read/{{ n.id }}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+        </form>
+        {% endif %}
+      </div>
+      {% empty %}
+      <div class="p-4 text-center text-muted">No notifications yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
