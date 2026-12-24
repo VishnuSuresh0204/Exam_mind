@@ -1,0 +1,41 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Notifications | ExamMind Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <h3 class="fw-bold mb-1">Platform Notifications</h3>
+    <p class="text-muted small mb-0">System notifications sent to students.</p>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase text-secondary">
+          <tr><th>Student</th><th>Title</th><th>Message</th><th>Status</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for n in notifications %}
+          <tr>
+            <td class="fw-semibold">{{ n.user.name }}</td>
+            <td>{{ n.title }}</td>
+            <td class="small">{{ n.message }}</td>
+            <td>
+              {% if n.is_read %}
+                <span class="badge bg-light text-secondary border">Read</span>
+              {% else %}
+                <span class="badge bg-primary-subtle text-primary">Unread</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ n.created_at|date:"M d, Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No notifications found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
