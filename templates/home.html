@@ -1,0 +1,159 @@
+{% extends 'commen.html' %}
+{% load static %}
+
+{% block title %}ExamMind | Turn Study PDFs into Practice Exams & Revision Plans{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0d6efd 100%); color: #ffffff;">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill mb-3 fw-semibold">
+          <i class="bi bi-cpu me-1"></i> AI-Assisted Personalized Study Platform
+        </span>
+        <h1 class="display-5 fw-bold mb-3">Turn PDF Notes into Organized Topics, Summaries &amp; MCQ Exams</h1>
+        <p class="lead text-light opacity-75 mb-4">
+          Upload your textbooks or lecture notes, let ExamMind extract and organize content into topics, generate practice questions, run timed MCQ exams, and pinpoint weak areas to revise.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if request.session.username %}
+            {% if request.session.usertype == 'Admin' %}
+              <a href="/admin_home" class="btn btn-gradient-primary btn-lg px-4">
+                <i class="bi bi-shield-lock me-2"></i> Go to Admin Dashboard
+              </a>
+            {% else %}
+              <a href="/user_home" class="btn btn-gradient-primary btn-lg px-4">
+                <i class="bi bi-speedometer2 me-2"></i> Go to Student Dashboard
+              </a>
+            {% endif %}
+          {% else %}
+            <a href="/user_registration" class="btn btn-gradient-primary btn-lg px-4">
+              <i class="bi bi-person-plus me-2"></i> Register as Student
+            </a>
+            <a href="/login" class="btn btn-outline-light btn-lg px-4">
+              <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-lg rounded-4 p-4 text-dark bg-white">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="ag-brand-icon"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+            <div>
+              <h5 class="fw-bold mb-0">Smart Study Pipeline</h5>
+              <small class="text-muted">Automated NLP &amp; Performance Tracking</small>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush small">
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i> PDF Text &amp; Topic Extraction</span>
+              <span class="badge bg-primary-subtle text-primary">PyMuPDF</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i> Extractive Topic Summaries</span>
+              <span class="badge bg-info-subtle text-info">TextRank</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i> MCQ &amp; Short Question Bank</span>
+              <span class="badge bg-warning-subtle text-warning">Auto-Gen</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-0">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i> Weak-Topic Revision Coach</span>
+              <span class="badge bg-success-subtle text-success">Adaptive</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Everything You Need to Prepare Smarter</h2>
+      <p class="text-muted">Built for students and monitored by administrators for verified academic progress.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+          <div class="ag-brand-icon mb-3"><i class="bi bi-cloud-arrow-up"></i></div>
+          <h5 class="fw-bold">Upload &amp; Organize PDFs</h5>
+          <p class="text-muted small mb-0">Upload course notes or textbooks. ExamMind extracts text and segments it into structured study topics automatically.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+          <div class="ag-brand-icon mb-3"><i class="bi bi-lightbulb"></i></div>
+          <h5 class="fw-bold">Summaries &amp; Question Bank</h5>
+          <p class="text-muted small mb-0">Generate concise topic summaries and practice MCQs or short-answer questions with explanations.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+          <div class="ag-brand-icon mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+          <h5 class="fw-bold">Timed Exams &amp; Revision Tips</h5>
+          <p class="text-muted small mb-0">Take custom MCQ exams, review detailed answer explanations, track accuracy over time, and revise weak topics first.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Workflow Section -->
+<section id="workflow" class="py-5 bg-white border-top">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">How ExamMind Works</h2>
+      <p class="text-muted">A simple 6-step workflow from registration to mastery.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge bg-primary rounded-pill mb-2">Step 1</span>
+          <h6 class="fw-bold small">Register &amp; Approval</h6>
+          <p class="text-muted x-small mb-0" style="font-size: 0.8rem;">Student signs up and admin approves access.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge bg-primary rounded-pill mb-2">Step 2</span>
+          <h6 class="fw-bold small">Upload PDF</h6>
+          <p class="text-muted x-small mb-0" style="font-size: 0.8rem;">Add course notes or study textbooks.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge bg-primary rounded-pill mb-2">Step 3</span>
+          <h6 class="fw-bold small">Extract Topics</h6>
+          <p class="text-muted x-small mb-0" style="font-size: 0.8rem;">AI segments text and builds summaries.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge bg-primary rounded-pill mb-2">Step 4</span>
+          <h6 class="fw-bold small">Study &amp; Practise</h6>
+          <p class="text-muted x-small mb-0" style="font-size: 0.8rem;">Browse topic summaries and questions.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge bg-primary rounded-pill mb-2">Step 5</span>
+          <h6 class="fw-bold small">Take MCQ Exam</h6>
+          <p class="text-muted x-small mb-0" style="font-size: 0.8rem;">Complete timed tests with explanations.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge bg-success rounded-pill mb-2">Step 6</span>
+          <h6 class="fw-bold small">Track &amp; Revise</h6>
+          <p class="text-muted x-small mb-0" style="font-size: 0.8rem;">Spot weak topics and follow revision tips.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
