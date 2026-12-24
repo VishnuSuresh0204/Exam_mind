@@ -1,0 +1,47 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Questions | {{ topic.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Practice Questions: {{ topic.title }}</h3>
+      <p class="text-muted small mb-0">Review MCQs and short-answer questions with explanations.</p>
+    </div>
+    <div>
+      <a href="/add_question/{{ topic.id }}" class="btn btn-gradient-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add Question</a>
+      <a href="/topic_details/{{ topic.id }}" class="btn btn-outline-secondary btn-sm ms-1">Back</a>
+    </div>
+  </div>
+
+  {% for q in questions %}
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-3 bg-white">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <span class="badge bg-primary-subtle text-primary text-uppercase">{{ q.question_type }}</span>
+      <form method="post" action="/delete_question/{{ q.id }}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </div>
+    <p class="fw-semibold mb-2">{{ q.question_text }}</p>
+    {% if q.question_type == 'mcq' %}
+      <ul class="list-unstyled small mb-2">
+        <li><strong>A.</strong> {{ q.option_a }}</li>
+        <li><strong>B.</strong> {{ q.option_b }}</li>
+        <li><strong>C.</strong> {{ q.option_c }}</li>
+        <li><strong>D.</strong> {{ q.option_d }}</li>
+      </ul>
+    {% endif %}
+    <div class="small text-success fw-semibold">Correct Answer: {{ q.correct_answer }}</div>
+    {% if q.explanation %}
+      <div class="small text-muted mt-2 p-2 bg-light rounded"><strong>Explanation:</strong> {{ q.explanation }}</div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center text-muted">
+    No questions available for this topic yet.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
