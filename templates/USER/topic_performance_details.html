@@ -1,0 +1,34 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Topic Performance | {{ topic.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">{{ topic.title }} — Performance</h3>
+      {% if performance %}
+        <p class="text-muted small mb-0">Accuracy: {{ performance.average_percentage }}% ({{ performance.correct_answers }}/{{ performance.total_answers }}) across {{ performance.attempts_count }} attempts</p>
+      {% endif %}
+    </div>
+    <a href="/user_performance" class="btn btn-outline-secondary btn-sm">Back to Performance</a>
+  </div>
+
+  {% for a in answers %}
+  <div class="card border-0 shadow-sm rounded-3 p-3 mb-3 bg-white">
+    <div class="d-flex justify-content-between mb-1">
+      <small class="text-muted">Exam: {{ a.attempt.exam.title }}</small>
+      {% if a.is_correct %}
+        <span class="badge bg-success-subtle text-success">Correct</span>
+      {% else %}
+        <span class="badge bg-danger-subtle text-danger">Incorrect</span>
+      {% endif %}
+    </div>
+    <p class="fw-semibold mb-1">{{ a.question.question_text }}</p>
+    <div class="small text-muted">Selected: <strong>{{ a.selected_answer|default:"-" }}</strong> • Correct: <strong class="text-success">{{ a.question.correct_answer }}</strong></div>
+  </div>
+  {% empty %}
+  <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center text-muted">No answered questions recorded for this topic yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}
