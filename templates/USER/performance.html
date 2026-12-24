@@ -1,0 +1,63 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}My Performance | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Performance Analytics</h3>
+      <p class="text-muted small mb-0">Track your exam scores and topic-by-topic accuracy over time.</p>
+    </div>
+    <a href="/revision_recommendations" class="btn btn-gradient-primary btn-sm"><i class="bi bi-lightbulb me-1"></i> Revision Recommendations</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <span class="text-muted small text-uppercase fw-semibold">Completed Attempts</span>
+        <h2 class="fw-bold mb-0 mt-1">{{ total_attempts }}</h2>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <span class="text-muted small text-uppercase fw-semibold">Average Score</span>
+        <h2 class="fw-bold mb-0 mt-1 text-primary">{{ average_score|floatformat:1 }}%</h2>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <span class="text-muted small text-uppercase fw-semibold">Weak Topics (&lt;50%)</span>
+        <h2 class="fw-bold mb-0 mt-1 text-danger">{{ weak_topics.count }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="card-header bg-white py-3 border-bottom"><h5 class="fw-bold mb-0">Topic-Wise Performance</h5></div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small"><tr><th>Topic</th><th>Material</th><th>Attempts</th><th>Correct / Total</th><th>Accuracy</th><th class="text-end">Details</th></tr></thead>
+        <tbody>
+          {% for tp in topic_performance %}
+          <tr>
+            <td class="fw-semibold">{{ tp.topic.title }}</td>
+            <td class="small text-muted">{{ tp.topic.material.title }}</td>
+            <td>{{ tp.attempts_count }}</td>
+            <td>{{ tp.correct_answers }} / {{ tp.total_answers }}</td>
+            <td>
+              <span class="badge {% if tp.average_percentage < 60 %}bg-danger-subtle text-danger{% else %}bg-success-subtle text-success{% endif %}">
+                {{ tp.average_percentage }}%
+              </span>
+            </td>
+            <td class="text-end"><a href="/topic_performance_details/{{ tp.topic.id }}" class="btn btn-sm btn-outline-primary">Inspect</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">Complete an exam to see topic performance.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
