@@ -1,0 +1,54 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}My Profile | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          {% if user.profile_image %}
+            <img src="{{ user.profile_image.url }}" alt="{{ user.name }}" class="rounded-circle object-fit-cover" style="width: 64px; height: 64px;">
+          {% else %}
+            <div class="ag-brand-icon" style="width: 64px; height: 64px; font-size: 1.7rem;"><i class="bi bi-person"></i></div>
+          {% endif %}
+          <div>
+            <h4 class="fw-bold mb-0">{{ user.name }}</h4>
+            <p class="text-muted small mb-0">Username: <code>{{ user.login.username }}</code></p>
+          </div>
+        </div>
+
+        <form method="post" action="/user_profile" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" value="{{ user.name }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
+              <input type="email" name="email" value="{{ user.email }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Phone</label>
+              <input type="text" name="phone" value="{{ user.phone }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Profile Image</label>
+              <input type="file" name="profile_image" class="form-control" accept="image/*">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Address</label>
+              <textarea name="address" class="form-control" rows="2">{{ user.address }}</textarea>
+            </div>
+          </div>
+          <div class="mt-4 text-end">
+            <button type="submit" class="btn btn-gradient-primary"><i class="bi bi-save me-1"></i> Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
