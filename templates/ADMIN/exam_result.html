@@ -1,0 +1,41 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Exam Result Detail | ExamMind Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">{{ attempt.exam.title }} — {{ attempt.user.name }}</h3>
+      <p class="text-muted small mb-0">Score: {{ attempt.score }}/{{ attempt.total_marks }} ({{ attempt.percentage }}%) • Correct: {{ correct_count }} • Wrong: {{ wrong_count }}</p>
+    </div>
+    <a href="/admin_view_attempts" class="btn btn-outline-secondary btn-sm">Back to Attempts</a>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+    <p class="mb-1"><strong>Feedback:</strong> {{ attempt.feedback }}</p>
+    <p class="mb-0 text-muted small"><strong>Revision Tips:</strong> {{ attempt.revision_tips }}</p>
+  </div>
+
+  {% for ans in answers %}
+  <div class="card border-0 shadow-sm rounded-3 p-3 mb-3 bg-white">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <span class="badge bg-light text-dark border">{{ ans.question.topic.title }}</span>
+      {% if ans.is_correct %}
+        <span class="badge bg-success-subtle text-success">Correct</span>
+      {% else %}
+        <span class="badge bg-danger-subtle text-danger">Incorrect</span>
+      {% endif %}
+    </div>
+    <p class="fw-semibold mb-2">{{ ans.question.question_text }}</p>
+    <div class="small text-muted">
+      Selected: <strong>{{ ans.selected_answer|default:"No Answer" }}</strong> |
+      Correct Answer: <strong class="text-success">{{ ans.question.correct_answer }}</strong>
+    </div>
+    {% if ans.question.explanation %}
+      <div class="small text-secondary mt-2 p-2 bg-light rounded">{{ ans.question.explanation }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
