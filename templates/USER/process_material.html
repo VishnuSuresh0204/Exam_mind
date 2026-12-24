@@ -1,0 +1,28 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Process PDF | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <h4 class="fw-bold mb-2">Process Study Material: {{ material.title }}</h4>
+        <p class="text-muted small mb-3">
+          Current Status: <span class="badge bg-light text-dark border">{{ material.status }}</span>
+        </p>
+        <p class="small text-secondary mb-4">
+          Running the ML pipeline will extract text from the PDF, organize it into topics, generate TextRank summaries, and create practice MCQ &amp; short-answer questions.
+        </p>
+        <form method="post" action="/process_material/{{ material.id }}">
+          {% csrf_token %}
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/material_details/{{ material.id }}" class="btn btn-light">Back</a>
+            <button type="submit" class="btn btn-gradient-primary"><i class="bi bi-cpu me-1"></i> Extract &amp; Generate Study Resources</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
