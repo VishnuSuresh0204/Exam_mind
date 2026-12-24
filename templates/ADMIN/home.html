@@ -1,0 +1,143 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Admin Dashboard | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row align-items-center mb-4 g-3">
+    <div class="col-md-8">
+      <div class="d-flex align-items-center gap-3">
+        <div class="ag-brand-icon" style="width: 56px; height: 56px; font-size: 1.5rem;">
+          <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <div>
+          <h3 class="fw-bold mb-1">Admin Dashboard</h3>
+          <p class="text-muted small mb-0">Review student registrations, manage access, and monitor platform-wide exam performance.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <a href="/view_pending_users" class="btn btn-gradient-primary btn-sm">
+        <i class="bi bi-person-check me-1"></i> Pending Approvals ({{ pending_users }})
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Total Students</span>
+          <span class="badge bg-primary-subtle text-primary"><i class="bi bi-people"></i></span>
+        </div>
+        <h2 class="fw-bold mb-1">{{ total_users }}</h2>
+        <small class="text-success">{{ active_users }} active • {{ pending_users }} pending</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Study PDFs</span>
+          <span class="badge bg-info-subtle text-info"><i class="bi bi-file-earmark-pdf"></i></span>
+        </div>
+        <h2 class="fw-bold mb-1">{{ total_materials }}</h2>
+        <small class="text-muted">{{ total_topics }} extracted topics</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Question Bank</span>
+          <span class="badge bg-warning-subtle text-warning"><i class="bi bi-question-circle"></i></span>
+        </div>
+        <h2 class="fw-bold mb-1">{{ total_questions }}</h2>
+        <small class="text-muted">{{ total_exams }} exams created</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Completed Exams</span>
+          <span class="badge bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></span>
+        </div>
+        <h2 class="fw-bold mb-1 text-success">{{ total_attempts }}</h2>
+        <small class="text-muted">Submitted attempts</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+          <h5 class="fw-bold mb-0"><i class="bi bi-people text-primary me-2"></i> Recent Registrations</h5>
+          <a href="/view_users" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase text-secondary">
+              <tr><th>Student</th><th>Status</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+              {% for u in recent_users %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ u.name }}</div>
+                  <small class="text-muted">{{ u.email }}</small>
+                </td>
+                <td>
+                  {% if u.login.is_active %}
+                    <span class="badge bg-success-subtle text-success">Active</span>
+                  {% else %}
+                    <span class="badge bg-warning-subtle text-warning">Pending / Blocked</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="/user_details/{{ u.id }}" class="btn btn-sm btn-outline-secondary">Details</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">No students registered yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+          <h5 class="fw-bold mb-0"><i class="bi bi-clipboard-data text-success me-2"></i> Recent Exam Attempts</h5>
+          <a href="/admin_view_attempts" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase text-secondary">
+              <tr><th>Student</th><th>Exam</th><th>Score</th></tr>
+            </thead>
+            <tbody>
+              {% for a in recent_attempts %}
+              <tr>
+                <td class="fw-semibold">{{ a.user.name }}</td>
+                <td>{{ a.exam.title }}</td>
+                <td>
+                  {% if a.status == 'completed' %}
+                    <span class="badge bg-primary-subtle text-primary">{{ a.score }}/{{ a.total_marks }} ({{ a.percentage }}%)</span>
+                  {% else %}
+                    <span class="badge bg-warning-subtle text-warning">In Progress</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">No exam attempts yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
