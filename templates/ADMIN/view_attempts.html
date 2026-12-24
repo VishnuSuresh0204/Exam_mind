@@ -1,0 +1,42 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Exam Attempts | ExamMind Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h3 class="fw-bold mb-1">Completed Exam Attempts</h3>
+      <p class="text-muted small mb-0">Review student scores and individual answer sheets.</p>
+    </div>
+    <form method="get" action="/admin_view_attempts" class="d-flex gap-2">
+      <input type="text" name="search" value="{{ search|default:'' }}" class="form-control form-control-sm" placeholder="Search student or exam...">
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase text-secondary">
+          <tr><th>Student</th><th>Exam</th><th>Score</th><th>Percentage</th><th>Completed</th><th class="text-end">Result</th></tr>
+        </thead>
+        <tbody>
+          {% for a in attempts %}
+          <tr>
+            <td class="fw-semibold">{{ a.user.name }}</td>
+            <td>{{ a.exam.title }}</td>
+            <td>{{ a.score }} / {{ a.total_marks }}</td>
+            <td><span class="badge {% if a.percentage >= 60 %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">{{ a.percentage }}%</span></td>
+            <td class="small text-muted">{{ a.completed_at|date:"M d, Y H:i" }}</td>
+            <td class="text-end"><a href="/admin_exam_result/{{ a.id }}" class="btn btn-sm btn-outline-primary">View Sheet</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No completed attempts found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
