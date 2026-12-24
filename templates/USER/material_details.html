@@ -1,0 +1,48 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}{{ material.title }} | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h3 class="fw-bold mb-1">{{ material.title }}</h3>
+      <p class="text-muted small mb-0">Status: <span class="badge bg-light text-dark border">{{ material.status }}</span> • {{ material.total_topics }} topics</p>
+    </div>
+    <div class="d-flex gap-2">
+      {% if material.status == 'ready' %}
+        <a href="/create_exam?material_id={{ material.id }}" class="btn btn-success btn-sm"><i class="bi bi-ui-checks-grid me-1"></i> Create Exam</a>
+        <a href="/add_topic/{{ material.id }}" class="btn btn-gradient-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add Topic</a>
+      {% else %}
+        <a href="/process_material/{{ material.id }}" class="btn btn-success btn-sm"><i class="bi bi-cpu me-1"></i> Process PDF</a>
+      {% endif %}
+      <a href="/user_view_topics/{{ material.id }}" class="btn btn-outline-primary btn-sm">All Topics</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    {% for t in topics %}
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="fw-bold mb-0">{{ t.title }}</h5>
+          <span class="badge bg-primary-subtle text-primary">{{ t.total_questions }} questions</span>
+        </div>
+        <p class="small text-muted mb-3">{{ t.summary|truncatechars:180|default:"No summary yet." }}</p>
+        <div class="d-flex gap-2 mt-auto">
+          <a href="/topic_details/{{ t.id }}" class="btn btn-sm btn-outline-primary">Study Topic</a>
+          <a href="/view_summary/{{ t.id }}" class="btn btn-sm btn-outline-secondary">Summary</a>
+          <a href="/view_topic_questions/{{ t.id }}" class="btn btn-sm btn-outline-success">Questions</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center text-muted">
+        No topics extracted yet. Click <strong>Process PDF</strong> to extract topics and generate questions automatically.
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
