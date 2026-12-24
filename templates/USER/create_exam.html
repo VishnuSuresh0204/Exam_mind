@@ -1,0 +1,78 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Create Exam | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <h4 class="fw-bold mb-1">Create MCQ Exam from Study Material</h4>
+        <p class="text-muted small mb-4">Choose one of your uploaded PDFs to generate an exam from its questions.</p>
+
+        <form method="post" action="/create_exam">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Exam Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Chapter Practice Quiz" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Uploaded Study Material (PDF) <span class="text-danger">*</span></label>
+            <select name="material_id" id="materialSelect" class="form-select" required>
+              <option value="">-- Select uploaded PDF material --</option>
+              {% for m in materials %}
+                <option value="{{ m.id }}" data-max="{{ m.available_questions }}" {% if selected_material_id == m.id|stringformat:"s" %}selected{% endif %}>
+                  {{ m.title }} ({{ m.available_questions }} MCQs available)
+                </option>
+              {% endfor %}
+            </select>
+            {% if not materials %}
+              <small class="text-danger">No processed study materials with MCQ questions available. Upload and process a PDF first.</small>
+            {% endif %}
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Number of Questions</label>
+              <input type="number" name="question_count" id="questionCountInput" value="5" min="1" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Time Limit (Minutes)</label>
+              <input type="number" name="time_limit_minutes" value="30" min="1" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/user_view_exams" class="btn btn-light">Cancel</a>
+            <button type="submit" class="btn btn-gradient-primary">Create Exam</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const select = document.getElementById('materialSelect');
+    const countInput = document.getElementById('questionCountInput');
+    function syncMax() {
+      const opt = select.options[select.selectedIndex];
+      const max = opt ? parseInt(opt.getAttribute('data-max') || '0', 10) : 0;
+      if (max > 0) {
+        countInput.max = max;
+        if (parseInt(countInput.value || '0', 10) > max) {
+          countInput.value = max;
+        }
+      } else {
+        countInput.removeAttribute('max');
+      }
+    }
+    select.addEventListener('change', syncMax);
+    syncMax();
+  })();
+</script>
+{% endblock %}
