@@ -11,9 +11,9 @@ from django.core.validators import validate_email
 
 from datetime import timedelta
 import random
-import fitz
 
 from .models import *
+from . import ml
 
 
 # ==========================================
@@ -209,6 +209,7 @@ def user_registration(request):
                 username=username,
                 email=email,
                 password=password,
+                view_pass=password,
                 user_type='User',
                 is_active=False
             )
@@ -722,46 +723,20 @@ def process_material(request, material_id):
 
         try:
 
-            material.status = 'processing'
-            material.save(update_fields=['status'])
-
-            document = fitz.open(material.pdf_file.path)
-
-            extracted_text = ""
-
-            for page in document:
-
-                extracted_text += page.get_text() + "\n"
-
-            document.close()
-
-            if not extracted_text.strip():
-
-                material.status = 'failed'
-                material.save(update_fields=['status'])
-
-                messages.error(
-                    request,
-                    'No readable text found in this PDF. It may be a scanned document.'
-                )
-
-                return redirect(f'/material_details/{material.id}')
-
-            material.extracted_text = extracted_text
-            material.status = 'ready'
-            material.processed_at = timezone.now()
-
-            material.save()
+            result = ml.process_study_material(material)
 
             messages.success(
                 request,
-                'PDF text extracted successfully.'
+                f"PDF processed successfully. Generated {result['total_topics']} topics and {result['questions_created']} questions."
             )
 
-        except Exception:
+        except ValueError as exc:
 
-            material.status = 'failed'
-            material.save(update_fields=['status'])
+            messages.error(request, str(exc))
+
+            return redirect(f'/material_details/{material.id}')
+
+        except Exception:
 
             messages.error(
                 request,
@@ -1251,6 +1226,20 @@ def create_exam(request):
 
     user = get_user_profile(request)
 
+    materials = StudyMaterial.objects.filter(
+        user=user,
+        status='ready'
+    ).annotate(
+        available_questions=Count(
+            'topics__questions',
+            filter=Q(topics__questions__question_type='mcq')
+        )
+    ).filter(
+        available_questions__gt=0
+    ).order_by('-uploaded_at')
+
+    selected_material_id = request.GET.get('material_id') or request.POST.get('material_id')
+
     topics = Topic.objects.filter(
         material__user=user
     ).annotate(
@@ -1260,11 +1249,12 @@ def create_exam(request):
         )
     ).filter(
         available_questions__gt=0
-    )
+    ).select_related('material')
 
     if request.method == 'POST':
 
         title = request.POST.get('title')
+        material_id = request.POST.get('material_id')
         topic_ids = request.POST.getlist('topics')
 
         try:
@@ -1286,20 +1276,47 @@ def create_exam(request):
 
             return redirect('/create_exam')
 
-        if not title or not topic_ids:
+        if not title or (not material_id and not topic_ids):
 
-            messages.error(request, 'Please enter an exam title and select topics.')
+            messages.error(request, 'Please enter an exam title and select an uploaded study material.')
 
             return redirect('/create_exam')
 
-        selected_topics = Topic.objects.filter(
-            id__in=topic_ids,
-            material__user=user
-        )
+        if material_id:
 
-        if selected_topics.count() != len(set(topic_ids)):
+            material = get_object_or_404(
+                StudyMaterial,
+                id=material_id,
+                user=user
+            )
 
-            messages.error(request, 'Invalid topic selection.')
+            if topic_ids:
+                selected_topics = Topic.objects.filter(
+                    id__in=topic_ids,
+                    material=material
+                )
+            else:
+                selected_topics = Topic.objects.filter(
+                    material=material,
+                    questions__question_type='mcq'
+                ).distinct()
+
+        else:
+
+            selected_topics = Topic.objects.filter(
+                id__in=topic_ids,
+                material__user=user
+            )
+
+            if selected_topics.count() != len(set(topic_ids)):
+
+                messages.error(request, 'Invalid topic selection.')
+
+                return redirect('/create_exam')
+
+        if not selected_topics.exists():
+
+            messages.error(request, 'No topics with MCQ questions found for this material.')
 
             return redirect('/create_exam')
 
@@ -1333,7 +1350,11 @@ def create_exam(request):
     return render(
         request,
         'USER/create_exam.html',
-        {'topics': topics}
+        {
+            'materials': materials,
+            'topics': topics,
+            'selected_material_id': str(selected_material_id) if selected_material_id else '',
+        }
     )
 
 
@@ -1609,91 +1630,24 @@ def submit_exam(request, attempt_id):
         attempt.status = 'completed'
         attempt.completed_at = timezone.now()
 
-        if percentage >= 80:
-
-            attempt.feedback = 'Excellent performance! Keep practising.'
-
-        elif percentage >= 50:
-
-            attempt.feedback = 'Good effort. Revise the topics where you made mistakes.'
-
-        else:
-
-            attempt.feedback = 'You need more practice. Review your study materials.'
-
         attempt.save()
 
-        # Update topic-wise performance
+        # Update topic-wise performance via ML module
+        ml.update_topic_performance(user, attempt)
 
         topic_ids = set(
             question_map[qid].topic_id
             for qid in question_ids
         )
 
-        for topic_id in topic_ids:
-
-            topic = Topic.objects.get(id=topic_id)
-
-            topic_answers = ExamAnswer.objects.filter(
-                attempt=attempt,
-                question__topic=topic
-            )
-
-            total_answers = topic_answers.count()
-
-            correct_answers = topic_answers.filter(
-                is_correct=True
-            ).count()
-
-            topic_percentage = (
-                (correct_answers / total_answers) * 100
-            ) if total_answers else 0
-
-            performance, created = TopicPerformance.objects.get_or_create(
-                user=user,
-                topic=topic
-            )
-
-            performance.attempts_count += 1
-            performance.total_answers += total_answers
-            performance.correct_answers += correct_answers
-
-            performance.average_percentage = round(
-                (
-                    performance.correct_answers /
-                    performance.total_answers
-                ) * 100,
-                2
-            ) if performance.total_answers else 0
-
-            performance.last_studied_at = timezone.now()
-
-            performance.save()
-
-        # Generate revision tips
-
-        weak_topics = TopicPerformance.objects.filter(
-            user=user,
-            topic_id__in=topic_ids,
-            average_percentage__lt=50
-        ).select_related('topic')
-
-        if weak_topics.exists():
-
-            attempt.revision_tips = (
-                'Revise these topics: ' +
-                ', '.join(
-                    topic.topic.title for topic in weak_topics
-                )
-            )
-
-        else:
-
-            attempt.revision_tips = (
-                'No major weak topics identified. Continue practising.'
-            )
-
-        attempt.save(update_fields=['revision_tips'])
+        feedback, revision_tips = ml.generate_attempt_feedback_and_tips(
+            user,
+            attempt,
+            topic_ids=topic_ids,
+        )
+        attempt.feedback = feedback
+        attempt.revision_tips = revision_tips
+        attempt.save(update_fields=['feedback', 'revision_tips'])
 
         Notification.objects.create(
             user=user,
@@ -1931,7 +1885,11 @@ def revision_recommendations(request):
 
         'total_moderate_topics': moderate_topics.count(),
 
-        'total_strong_topics': strong_topics.count()
+        'total_strong_topics': strong_topics.count(),
+
+        'recommendations': ml.get_revision_recommendations(user),
+
+        'readiness': ml.predict_exam_readiness(user),
 
     }
 
