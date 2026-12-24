@@ -1,0 +1,26 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Start Exam | {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+        <div class="ag-brand-icon mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;">
+          <i class="bi bi-stopwatch"></i>
+        </div>
+        <h3 class="fw-bold mb-2">{{ exam.title }}</h3>
+        <p class="text-muted small mb-4">
+          Questions: <strong>{{ exam.question_count }}</strong> • Time Limit: <strong>{{ exam.time_limit_minutes }} minutes</strong>
+        </p>
+        <form method="post" action="/start_exam/{{ exam.id }}">
+          {% csrf_token %}
+          <a href="/exam_details/{{ exam.id }}" class="btn btn-light me-2">Cancel</a>
+          <button type="submit" class="btn btn-gradient-primary">Begin Examination</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
