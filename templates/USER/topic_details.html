@@ -1,0 +1,34 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}{{ topic.title }} | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h3 class="fw-bold mb-1">{{ topic.title }}</h3>
+      <p class="text-muted small mb-0">Material: {{ topic.material.title }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/view_summary/{{ topic.id }}" class="btn btn-outline-primary btn-sm">Summary</a>
+      <a href="/view_topic_questions/{{ topic.id }}" class="btn btn-outline-success btn-sm">Practice Questions ({{ questions.count }})</a>
+      <a href="/update_topic/{{ topic.id }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-card-text text-primary me-2"></i> Generated Summary</h5>
+        <p class="small text-secondary mb-0">{{ topic.summary|default:"No summary generated yet." }}</p>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-file-text text-info me-2"></i> Source Content</h5>
+        <p class="small text-muted mb-0" style="white-space: pre-line;">{{ topic.source_text|truncatechars:1200|default:"No source text." }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
