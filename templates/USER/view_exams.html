@@ -1,0 +1,45 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}My Exams | ExamMind{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">My MCQ Exams</h3>
+      <p class="text-muted small mb-0">Create custom exams from your study topics and track your scores.</p>
+    </div>
+    <a href="/create_exam" class="btn btn-gradient-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Create Exam</a>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase text-secondary">
+          <tr><th>Exam Title</th><th>Questions</th><th>Time Limit</th><th>Attempts</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for e in exams %}
+          <tr>
+            <td class="fw-semibold">{{ e.title }}</td>
+            <td>{{ e.question_count }}</td>
+            <td>{{ e.time_limit_minutes }} mins</td>
+            <td>{{ e.total_attempts }}</td>
+            <td class="text-end">
+              <a href="/exam_details/{{ e.id }}" class="btn btn-sm btn-outline-primary">Details</a>
+              <a href="/start_exam/{{ e.id }}" class="btn btn-sm btn-success ms-1">Start</a>
+              <form method="post" action="/delete_exam/{{ e.id }}" class="d-inline ms-1">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No exams created yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
